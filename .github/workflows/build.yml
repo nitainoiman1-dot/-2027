@@ -1,0 +1,39 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: הורדת הקבצים מהמאגר
+        uses: actions/checkout@v4
+
+      - name: התקנת Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: התקנת Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
+      - name: פתיחת קובץ ה-ZIP של הפרויקט
+        run: |
+          mkdir -p src
+          unzip -q WikipediaPlus.zip -d src
+          ls src/WikipediaPlus
+
+      - name: בניית ה-APK
+        working-directory: src/WikipediaPlus
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: שמירת ה-APK להורדה
+        uses: actions/upload-artifact@v4
+        with:
+          name: wikipedia-plus-apk
+          path: src/WikipediaPlus/app/build/outputs/apk/debug/app-debug.apk
